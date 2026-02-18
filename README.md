@@ -7,7 +7,7 @@ Please fill out the following files before executing the script:
 devicelist.csv
 .env
 
-Limitations:
+<b>Limitations:</b>
   Different variations of Cisco IOS use different syntax to configure TACACS servers.
   This script only supports configurations, where the AAA servers are added to a server group. It also only supports IPv4 configs.
   The script adds Authentication Authorization and Accounting.
