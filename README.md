@@ -1,38 +1,105 @@
-Description:
-This scripts reads a csv with Cisco devices and establishes an SSH connection to each device.
-The script adds and tests new servers before removing the obsolete configuration.
-It includes a rollback strategy and creation of a logfile.
+<h1>🔐 Cisco AAA / TACACS Migration Script</h1>
 
-Please fill out the following files before executing the script:
-devicelist.csv
-.env
+<h2>📖 Description</h2>
+<p>
+This script reads a CSV file containing Cisco devices and establishes an SSH connection to each device.
+</p>
 
-<b>Limitations:</b>
-  Different variations of Cisco IOS use different syntax to configure TACACS servers.
-  This script only supports configurations, where the AAA servers are added to a server group. It also only supports IPv4 configs.
-  The script adds Authentication Authorization and Accounting.
+<p>For every device, the script:</p>
+<ul>
+  <li>Adds new TACACS servers</li>
+  <li>Tests the new configuration</li>
+  <li>Removes obsolete TACACS configuration</li>
+  <li>Applies Authentication, Authorization, and Accounting (AAA)</li>
+  <li>Implements a rollback strategy in case of failure</li>
+  <li>Creates a detailed execution logfile</li>
+</ul>
 
-Example configuration:
-aaa authorization exec default group <group-name>
-aaa accounting system default start-stop group <group-name>
-aaa accounting exec default start-stop group <group-name>
-aaa accounting commands 15 default start-stop group <group-name>
+<hr>
 
-tacacs server <server-name-1>
-  address ipv4 <X.X.X.X>
-  key <key>
+<h2>⚙️ Prerequisites</h2>
 
-tacacs server <server-name-2>
-  address ipv4 <X.X.X.X>
-  key <key>
+<p>Before running the script, make sure to complete the following files:</p>
+<ul>
+  <li><code>devicelist.csv</code></li>
+  <li><code>.env</code></li>
+</ul>
 
-aaa group server tacacs+ <group-name>
-  server name <server-name-1>
-  server name <server-name-2>
+<p>Then execute:</p>
 
-Explanation of files:
-main.py -> Run this file to execute the script. It triggers the process.
-data_manager.py -> Reads your data from the devicelist.csv files and checks if the IPv4 addresses are valid.
-network_device.py -> Class to create a device object. Methods to update the AAA and TACACS configurations.
-log_execution.py -> Class to create a logging object. Contains a Method that writes a logfile throughout the execution of the script.
-connection_manager.py -> Class to create a SSH session to the Cisco device with the module Paramiko. Methods to establish / terminate the session and send commands.
+<pre><code>python3 main.py</code></pre>
+
+<hr>
+
+<h2>🚧 Limitations</h2>
+<ul>
+  <li>Different Cisco IOS versions use different TACACS configuration syntax.</li>
+  <li>This script supports <strong>only configurations where AAA servers are added to a server group</strong>.</li>
+  <li>Only <strong>IPv4 configurations</strong> are supported.</li>
+  <li>The script configures:
+    <ul>
+      <li>Authentication</li>
+      <li>Authorization</li>
+      <li>Accounting</li>
+    </ul>
+  </li>
+</ul>
+
+<hr>
+
+<h2>🛠 Example Configuration</h2>
+
+<pre><code>
+aaa authorization exec default group aaa
+aaa accounting system default start-stop group aaa
+aaa accounting exec default start-stop group aaa
+aaa accounting commands 15 default start-stop group aaa
+
+tacacs server address ipv4 &lt;X.X.X.X&gt; key
+tacacs server address ipv4 &lt;X.X.X.X&gt; key
+
+aaa group server tacacs+
+ server name &lt;SERVER_NAME&gt;
+ server name &lt;SERVER_NAME&gt;
+</code></pre>
+
+<hr>
+
+<h2>📂 Project Structure & File Overview</h2>
+
+<h3><code>main.py</code></h3>
+<p>
+Entry point of the script.<br>
+Run this file to execute the migration process.
+</p>
+
+<h3><code>data_manager.py</code></h3>
+<ul>
+  <li>Reads device data from <code>devicelist.csv</code></li>
+  <li>Validates IPv4 addresses</li>
+  <li>Prepares data for processing</li>
+</ul>
+
+<h3><code>network_device.py</code></h3>
+<p>Defines the <strong>NetworkDevice</strong> class.</p>
+<ul>
+  <li>Updates AAA configuration</li>
+  <li>Updates TACACS server configuration</li>
+  <li>Handles rollback logic</li>
+</ul>
+
+<h3><code>connection_manager.py</code></h3>
+<p>Handles SSH connectivity using <strong>Paramiko</strong>.</p>
+<ul>
+  <li>Establishes SSH sessions</li>
+  <li>Sends commands</li>
+  <li>Terminates sessions</li>
+</ul>
+
+<h3><code>log_execution.py</code></h3>
+<p>Defines the logging class.</p>
+<ul>
+  <li>Creates the logfile</li>
+  <li>Writes execution details</li>
+  <li>Tracks success and failure states</li>
+</ul>
